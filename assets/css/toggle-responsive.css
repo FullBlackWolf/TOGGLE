@@ -1,0 +1,21 @@
+/* Keep the masthead, content, search, and footer on the same desktop grid. */
+@media (min-width: 1280px) {
+  #main,
+  .masthead__inner-wrap,
+  .search-content__inner-wrap,
+  .page__footer footer {
+    max-width: 1560px;
+  }
+}
+
+/* Minimal Mistakes reserves TOC space even on pages that have no TOC. */
+@media (min-width: 1024px) {
+  .layout--single #main > .page:not(:has(.sidebar__right)) {
+    padding-inline-end: 0;
+  }
+}
+
+/* Long inline paths and URLs can wrap; preformatted blocks still scroll. */
+.layout--single .page__content {
+  overflow-wrap: anywhere;
+}
