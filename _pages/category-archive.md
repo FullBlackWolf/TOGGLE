@@ -1,43 +1,43 @@
 ---
-title: "在 Antigravity IDE 中运行 Python、MATLAB 和 R"
+title: "Run Python, MATLAB, and R in Antigravity IDE"
 permalink: /categories/
 layout: single
 author_profile: true
 toc: true
-toc_label: "本页目录"
+toc_label: "On this page"
 toc_sticky: true
-excerpt: "从空环境开始：配置三个解释器，在 IDE 里用一条命令验证它们可以交换数据。"
+excerpt: "Set up Python, MATLAB, and R in one Antigravity workspace, then run a single command to check that they can exchange data."
 ---
 
-<div lang="zh-CN" style="overflow-wrap: anywhere;" markdown="1">
+<div lang="en" style="overflow-wrap: anywhere;" markdown="1">
 
-**目标：**在同一个 Antigravity（AGY）工作区里编辑 `.py`、`.m`、`.R`，并用一条命令运行 **Python → MATLAB → R → Python**。IDE 不自带这三个运行时；我们用 Python 启动 MATLAB 和 R 的原生命令行，不需要 MATLAB Engine、`rpy2` 或 MCP。
+Use one Antigravity IDE workspace to edit `.py`, `.m`, and `.R` files. The IDE does not include the three runtimes. The example below uses Python to launch MATLAB and R through their native command-line tools. It does not require MATLAB Engine, `rpy2`, or an MCP server.
 
-已经装好三个运行时？[跳到联调验证](#verify)。找旧版数据和安装说明？[查看旧版指南]({{ '/reference/installation-v1/' | relative_url }})。
+If all three runtimes are already installed, [skip to the runtime check](#verify). For the original installation notes and dataset links, see the [legacy guide]({{ '/reference/installation-v1/' | relative_url }}).
 {: .notice--info}
 
-## 1. 安装 IDE 和运行时 {#install}
+## 1. Install the IDE and runtimes {#install}
 
-| 安装项 | 建议 | 它负责什么 |
-|:--|:--|:--|
-| Antigravity IDE | [下载独立 IDE](https://antigravity.google/download#antigravity-ide)，不是 `agy` CLI。[1] | 编辑项目文件和打开本机终端。 |
-| Python | 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，让它在项目内建 Python 3.9 环境。[2] | 运行 `.py` 并调度后两步。Python 3.9 是旧版 `LittleSnowFox` 的限制，不是 AGY 的限制；没有复现旧版包的需求时，可用当前受支持的 Python。[7] |
-| MATLAB | 从 [MathWorks](https://www.mathworks.com/downloads/) 安装并激活有许可证的完整 MATLAB。旧 TOGGLE 文档列的是 R2024a；以下联调不依赖工具箱。[4]、[5]、[6] | 运行 `.m`。MATLAB Runtime 不能替代此处的 `matlab -batch`。 |
-| R | 从 [CRAN](https://cran.r-project.org/) 安装 R。旧 TOGGLE 文档列的是 R 4.3.2；联调只用 R 自带的功能，不需要 RStudio。[3] | 用 `Rscript` 运行 `.R`。 |
+| Tool | What to install |
+|:--|:--|
+| Antigravity IDE | [Download the standalone editor](https://antigravity.google/download#antigravity-ide), not the `agy` CLI.[1] |
+| Python | Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to create the project's Python environment.[2] The legacy `LittleSnowFox` package requires Python 3.9. If you only want to run the runtime check, you can use a supported Python 3 release instead.[7] |
+| MATLAB | Install and activate a licensed copy of [MATLAB](https://www.mathworks.com/downloads/). MATLAB Runtime cannot run the `matlab -batch` command used here.[4], [5], and [6] The original TOGGLE guide lists R2024a. No MATLAB toolboxes are needed for the runtime check. |
+| R | Install [R from CRAN](https://cran.r-project.org/). The runtime check uses `Rscript` and does not require RStudio or extra R packages.[3] The original TOGGLE guide lists R 4.3.2. |
 
-先在系统上安装并激活 MATLAB。然后在 Antigravity IDE 里用 **File → Open Folder** 打开 TOGGLE 的本地目录（能看到 `README.md` 的那层），再选 **Terminal → New Terminal**。下面所有命令都在这个终端里执行，不是在聊天输入框、MATLAB 命令窗口或 R 控制台里执行。
+In Antigravity IDE, choose **File → Open Folder** and open your local TOGGLE repository (the folder containing `README.md`). Then choose **Terminal → New Terminal**. Run the commands below in that terminal, not in the IDE chat, the MATLAB Command Window, or the R console.
 
-## 2. 配置 IDE 终端 {#terminal}
+## 2. Configure the IDE terminal {#terminal}
 
-在项目根目录创建一次本地环境：[2]
+Create a virtual environment in the project root:[2]
 
 ```sh
 uv venv --python 3.9 --seed .venv
 ```
 
-不需要激活环境：直接使用环境里的 Python 可避免 IDE 和普通终端指向不同解释器。如果你安装了 Python 扩展，也可用 **Python: Select Interpreter** 选择同一个文件。以下命令按系统选择一组。
+The commands below use the Python executable in `.venv` directly, so you do not need to activate the environment. If you use a Python editor extension, select that same executable with **Python: Select Interpreter**.
 
-### Windows（PowerShell）
+### Windows (PowerShell) {#windowspowershell}
 
 ```powershell
 .\.venv\Scripts\python.exe --version
@@ -46,16 +46,16 @@ matlab -wait -batch "disp(version('-release'))"
 Rscript --vanilla -e 'print(R.version.string)'
 ```
 
-如果找不到 MATLAB 或 R，不必修改全局 `PATH`。给联调脚本指定可执行文件的位置；只设置缺失的那项，并将示例版本与目录换成实际值：
+If the terminal cannot find MATLAB or R, set the corresponding variable below. Use the actual path to your executable; these are examples. You do not need to change the system `PATH`.
 
 ```powershell
 $env:TOGGLE_MATLAB = 'C:\Program Files\MATLAB\R2024a\bin\matlab.exe'
 $env:TOGGLE_RSCRIPT = 'C:\Program Files\R\R-4.3.2\bin\Rscript.exe'
 ```
 
-例如，要单独验证这两个路径，可运行 `& $env:TOGGLE_MATLAB -wait -batch "disp(version('-release'))"` 和 `& $env:TOGGLE_RSCRIPT --vanilla -e 'print(R.version.string)'`。[4]
+To check an override, run `& $env:TOGGLE_MATLAB -wait -batch "disp(version('-release'))"` or `& $env:TOGGLE_RSCRIPT --vanilla -e 'print(R.version.string)'`. On Windows, `-wait` makes MATLAB return control to the caller only after it finishes.[4]
 
-### macOS / Linux（Bash 或 Zsh）
+### macOS and Linux (Bash or Zsh) {#macos--linuxbash--zsh}
 
 ```sh
 ./.venv/bin/python --version
@@ -65,63 +65,64 @@ matlab -batch "disp(version('-release'))"
 Rscript --vanilla -e 'print(R.version.string)'
 ```
 
-找不到命令时，给联调脚本指定实际可执行文件，只设置缺失的项。以下是示例，不要把三行都照抄。[5]、[6]
+If a command is missing, set the corresponding variable to the full path of the installed executable. Use only the line you need and adjust the path for your installation.[5], [6]
 
 ```sh
-# macOS 的 MATLAB 示例
+# MATLAB on macOS
 export TOGGLE_MATLAB='/Applications/MATLAB_R2024a.app/bin/matlab'
-# Linux 的 MATLAB 示例（替代上一行）
+# MATLAB on Linux (instead of the line above)
 export TOGGLE_MATLAB='/usr/local/MATLAB/R2024a/bin/matlab'
-# 如果系统没有找到 Rscript，改成你实际安装的位置
+# Rscript, if it is not on PATH
 export TOGGLE_RSCRIPT='/usr/local/bin/Rscript'
 ```
 
-`TOGGLE_MATLAB` 和 `TOGGLE_RSCRIPT` 只在当前终端会话里有效。也可把真实安装目录加入自己的系统 `PATH`，再完全退出并重新打开 IDE。每次运行前，以 **IDE 里**的终端探测结果为准；不要假定 AGY Agent 的新终端会继承你手动设置的变量。
+These overrides apply to the current terminal session. A new terminal opened by the Antigravity agent may not inherit them. If you add the installation directories to your system `PATH` instead, restart the IDE and check the paths again in its terminal.
 
-## 3. 一条命令验证三语言 {#verify}
+## 3. Run the three-language check {#verify}
 
-在仓库根目录运行对应命令。如果没有克隆仓库，可以下载 [Python 脚本]({{ '/assets/agy/check_runtimes.py' | relative_url }})、[MATLAB 函数]({{ '/assets/agy/toggle_agy_smoke.m' | relative_url }})、[R 脚本]({{ '/assets/agy/toggle_agy_smoke.R' | relative_url }})，放到同一个 `assets/agy/` 目录下。
+Run the command for your operating system from the repository root. If you do not have a checkout, save the [Python script]({{ '/assets/agy/check_runtimes.py' | relative_url }}), the [MATLAB function]({{ '/assets/agy/toggle_agy_smoke.m' | relative_url }}), and the [R script]({{ '/assets/agy/toggle_agy_smoke.R' | relative_url }}) in the same `assets/agy/` folder under your workspace root.
 
-**Windows：**
+**Windows:**
 
 ```powershell
 .\.venv\Scripts\python.exe assets/agy/check_runtimes.py
 ```
 
-**macOS / Linux：**
+**macOS and Linux:**
 
 ```sh
 ./.venv/bin/python assets/agy/check_runtimes.py
 ```
 
-Python 写入 `1, 2, 3` → MATLAB 将它们翻倍 → R 算出平均值 → Python 读回并校验。脚本会输出三个运行时的版本或可执行文件路径，并在临时目录交换 CSV，退出后自动清理。最后一行应该是：
+Python writes `1, 2, 3` to a CSV file. MATLAB doubles the values, R computes their mean, and Python checks the result. The script stops at the first error and cleans up the temporary files. A successful run ends with:
 
 ```text
 PASS: Python -> MATLAB -> R -> Python (mean = 4)
 ```
 
-每一步都实际读取上一步的结果；前一步报错时不会继续。这个例子只验证本机工具链，不下载数据，也不验证 TOGGLE 分析结果。已在 Linux 终端用 Python 3.9.25、MATLAB R2026a 和 R 4.5.2 跑通；Windows、macOS 以及旧版运行时组合未实机联调。
+We ran this check in a Linux terminal with Python 3.9.25, MATLAB R2026a, and R 4.5.2. We did not run it on Windows or macOS or with the older runtime versions. It checks that the tools can exchange files; it does not download data or reproduce a TOGGLE analysis.
 
-如果要让 AGY Agent 执行，可以发：**「在当前 TOGGLE 工作区的本机终端，用 `.venv` 中的 Python 运行 `assets/agy/check_runtimes.py`。只报告运行时版本和首个错误；不要安装软件、修改系统环境或关闭沙盒。」** Agent 找不到命令时，先回到集成终端手动验证，再单独检查执行权限与路径。
+If you want the Antigravity agent to run the check, give it this instruction:
 
-## 4. 接入 TOGGLE {#toggle}
+> In this local TOGGLE workspace, run `assets/agy/check_runtimes.py` using the Python executable in `.venv`. Report the runtime versions and the first error, if any. Do not install software, change system settings, or disable the sandbox.
 
-三语言联调通过后，再挑一个[案例]({{ '/tags/' | relative_url }})，按案例安装其 R 包、MATLAB 工具箱和 Python 依赖。旧指南列出了 **Parallel Computing Toolbox** 和 **Statistics and Machine Learning Toolbox**；在 MATLAB 里用 `ver` 查看已安装工具箱。数据和旧工作流资料见[旧版指南与数据索引]({{ '/reference/installation-v1/' | relative_url }}#5raw-data)。
+If the agent cannot find a command, verify it in the IDE terminal first. Then check which environment and permissions the agent has.
 
-**`LittleSnowFox` 的安装与联调是两回事。** PyPI 上的 `0.2.3.3` 要求 Python `>=3.9,<3.10`，并固定了 `pywinpty==2.0.13`（发布的二进制轮子仅有 Windows x64）。[7]、[8] 现有版本还固定了在 PyPI 标记为撤回的 `twine==5.1.0`。[9] 因此不要把 `pip install LittleSnowFox` 当成三平台可复现的安装步骤，也不要用 `--no-deps` 掩盖冲突。
+## 4. Run a TOGGLE example {#toggle}
 
-- Python 脚本先用 `sys.executable` 确认解释器；R 的预处理用上面验证过的 `Rscript`；MATLAB 计算用 `-batch`。
-- 真实案例以它自己的依赖、数据与预期输出为准。旧资料里的 `C:/...` 是作者机器上的路径，应改成你实际下载的位置；不需要覆盖系统 `site-packages` 才能跑三语言联调。
+After the check passes, choose a [TOGGLE sample]({{ '/tags/' | relative_url }}) and follow its dependency and data instructions. The [legacy guide and dataset index]({{ '/reference/installation-v1/' | relative_url }}#5raw-data) list the Parallel Computing Toolbox and the Statistics and Machine Learning Toolbox for the original workflows. Run `ver` in MATLAB to list the toolboxes you have. Replace paths such as `C:/...` in older examples with your own data paths.
 
-## 排错 {#troubleshooting}
+`LittleSnowFox` is not needed for the runtime check. The PyPI release `0.2.3.3` requires Python `>=3.9,<3.10` and pins `pywinpty==2.0.13`, which only publishes wheels for Windows x64.[7], [8] It also pins `twine==5.1.0`, a yanked PyPI release.[9] We could not resolve these dependencies with `uv` for Linux or a Windows target. Do not use `--no-deps` to suppress the failures.
 
-| 看到的现象 | 先做什么 |
+## Troubleshooting {#troubleshooting}
+
+| Symptom | What to check |
 |:--|:--|
-| `uv` 或 `Rscript` 无法识别 | 确认在本机 IDE 终端，不是远程或 WSL 工作区；安装后完全重开 IDE，必要时设置实际路径。 |
-| Python 显示系统版本，不是 `.venv` 的版本 | 直接运行上面的 `.venv` 路径；不要用裸 `pip` 或假定另一个终端已激活。 |
-| `License checkout failed` | 在相同用户和机器上先打开 MATLAB 完成登录/激活；网络许可证按机构说明连接。 |
-| `MATLAB exited with status …` | 先运行本页的 `-batch` 版本检查；Windows 保留 `-wait`。失败日志以 MATLAB 自身报错为准。 |
-| 案例包安装报 `pywinpty` 或 `twine` 错 | 这是旧包依赖问题，不是 AGY 配置问题。单独运行不依赖这些包的联调脚本。 |
+| `uv` or `Rscript` is not found | Make sure the IDE terminal is on the same machine where you installed the tools, not in a remote or WSL workspace. Restart the IDE after installation. For R, set `TOGGLE_RSCRIPT` if needed. |
+| Python reports the system version | Run the `.venv` executable shown above. Use that executable with `-m pip` rather than a bare `pip` command if you need to install into that environment. |
+| `License checkout failed` | Start MATLAB as the same user to check activation. If you use a network license, follow your institution's connection instructions. |
+| `MATLAB exited with status …` | Run the `-batch` version check and inspect MATLAB's output. Keep `-wait` on Windows. |
+| A sample install fails on `pywinpty` or `twine` | Run the standalone runtime check first. These dependencies belong to the legacy package, not to the IDE setup. |
 
 ## Sources
 
