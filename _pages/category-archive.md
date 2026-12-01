@@ -9,7 +9,7 @@ toc_sticky: true
 excerpt: "从空环境开始：配置三个解释器，在 IDE 里用一条命令验证它们可以交换数据。"
 ---
 
-<div lang="zh-CN" markdown="1">
+<div lang="zh-CN" style="overflow-wrap: anywhere;" markdown="1">
 
 **目标：**在同一个 Antigravity（AGY）工作区里编辑 `.py`、`.m`、`.R`，并用一条命令运行 **Python → MATLAB → R → Python**。IDE 不自带这三个运行时；我们用 Python 启动 MATLAB 和 R 的原生命令行，不需要 MATLAB Engine、`rpy2` 或 MCP。
 
