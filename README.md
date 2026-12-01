@@ -2,7 +2,11 @@
 
 TOGGLE website
 ---
-https://fullblackwolf.github.io/TOGGLE/posts/
+https://furryscience.net/TOGGLE/posts/
+
+**Setup:** [在 Antigravity IDE 中运行 Python、MATLAB 和 R](https://furryscience.net/TOGGLE/categories/)
+
+**Runtime check:** From the repository root, run `python assets/agy/check_runtimes.py` with the project's Python interpreter. The [setup guide](https://furryscience.net/TOGGLE/categories/#verify) explains the Windows and macOS/Linux commands.
 
   
 Preprint

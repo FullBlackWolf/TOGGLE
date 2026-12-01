@@ -1,168 +1,156 @@
 ---
-title: "Install & Guide"
+title: "在 Antigravity IDE 中运行 Python、MATLAB 和 R"
 permalink: /categories/
+layout: single
 author_profile: true
----
-  
-𝘚𝘶𝘱𝘱𝘰𝘳𝘵 𝘵𝘩𝘦 𝘰𝘱𝘦𝘯 𝘴𝘰𝘶𝘳𝘤𝘦 𝘮𝘰𝘷𝘦𝘮𝘦𝘯𝘵 𝘵𝘰 𝘢𝘭𝘭𝘦𝘷𝘪𝘢𝘵𝘦 𝘸𝘰𝘳𝘬 𝘱𝘳𝘦𝘴𝘴𝘶𝘳𝘦 𝘧𝘰𝘳 𝘴𝘤𝘪𝘦𝘯𝘵𝘪𝘧𝘪𝘤 𝘱𝘦𝘦𝘳𝘴, 𝘦𝘭𝘪𝘮𝘪𝘯𝘢𝘵𝘦 𝘵𝘦𝘤𝘩𝘯𝘪𝘤𝘢𝘭 𝘣𝘢𝘳𝘳𝘪𝘦𝘳𝘴, 𝘢𝘯𝘥 𝘱𝘳𝘰𝘮𝘰𝘵𝘦 𝘪𝘯𝘵𝘦𝘳𝘥𝘪𝘴𝘤𝘪𝘱𝘭𝘪𝘯𝘢𝘳𝘺 𝘤𝘰𝘭𝘭𝘢𝘣𝘰𝘳𝘢𝘵𝘪𝘰𝘯.  
-
-
-Note: To protect the originality of the manuscript, we will release the password for the key functional package during peer review, public person will have it after peer review has been completed.
----
-  
-
-1.Dependencies
----
-Python = `3.9.18`(No compatibility testing performed)  
-Matlab = `R2024a`(In theory, all versions are supported, because Matlab is backward compatible)   
-    -----Matlab Tool Box = `Parllel computing toolbox`   
-                           `Statics and machine learning toolbox`       
-R = `4.3.2`     
-Anaconda/Miniconda (Highly recommend)     
-  
-  
-2.PIP Install
----
-```python
-pip install LittleSnowFox
-```  
-
-
-3.Download the database
+toc: true
+toc_label: "本页目录"
+toc_sticky: true
+excerpt: "从空环境开始：配置三个解释器，在 IDE 里用一条命令验证它们可以交换数据。"
 ---
 
+<div lang="zh-CN" markdown="1">
 
-After installing **LittleSnowFox** using `pip install LittleSnowFox`, the Matlab program will be successfully downloaded. However, the package does not include the accompanying data files. To avoid potential errors in downloading data files through the Python component, you need to manually download the data files. You can directly download the entire `database` folder.
+**目标：**在同一个 Antigravity（AGY）工作区里编辑 `.py`、`.m`、`.R`，并用一条命令运行 **Python → MATLAB → R → Python**。IDE 不自带这三个运行时；我们用 Python 启动 MATLAB 和 R 的原生命令行，不需要 MATLAB Engine、`rpy2` 或 MCP。
 
-If the folder is placed correctly, you will be prompted with "Do you want to overwrite the `database` folder?" Select "Yes" to write the data files. Ensure that the data directory is correctly overwritten in the Anaconda environment during the process.
+已经装好三个运行时？[跳到联调验证](#verify)。找旧版数据和安装说明？[查看旧版指南]({{ '/reference/installation-v1/' | relative_url }})。
+{: .notice--info}
 
-```python
-#Database folder Structure：
----[LittleSnowFox]
-     ---[kl_sample]
-     ---[workcatalogue]
-     ---[database]
-       ---[Clustering_sample]
-              ---[e-cigarettes], [e-cigarettes_difference_expression], [fibroblasts]
-                      ---[data] #File processed by Jupyter Notebook
-                      ---[Rdata] #File processed by R
-                      ---[result] #File processed by Matlab
-                      ---main_v3_[Sample Name].m #Matlab Main Coding
-       ---[Tracing_sample] 
-              ---[Hematopoiesis], [Nerveferroptosis], [Reprogramming]
-                      ---[data] #File processed by Jupyter Notebook
-                      ---[Rdata] #File processed by R
-                      ---[result] #File processed by Matlab
-       ---[R_processing] #Preprocessing with R
-              ---Hematopoiesis_all.R
-              ---Hematopoiesis_prog.R
-              ---R-Mature-Myocardial.R
-              ---R-Mature-MI Tissue.R
-              ---R-Mature-Ferroptosis.R
-              ---Reprogramming_all.R
-              ---Reprogramming_prog.R
-       ---cigarette.ipynb #First step for e-cigarette analysis
-       ---fibroblasts.ipynb #First step for fibroblasts analysis
-       ---neuron.ipynb #First step for neuron analysis
-       ---tracing.ipynb #First step for tracing analysis
-```   
+## 1. 安装 IDE 和运行时 {#install}
 
+| 安装项 | 建议 | 它负责什么 |
+|:--|:--|:--|
+| Antigravity IDE | [下载独立 IDE](https://antigravity.google/download#antigravity-ide)，不是 `agy` CLI。[1] | 编辑项目文件和打开本机终端。 |
+| Python | 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，让它在项目内建 Python 3.9 环境。[2] | 运行 `.py` 并调度后两步。Python 3.9 是旧版 `LittleSnowFox` 的限制，不是 AGY 的限制；没有复现旧版包的需求时，可用当前受支持的 Python。[7] |
+| MATLAB | 从 [MathWorks](https://www.mathworks.com/downloads/) 安装并激活有许可证的完整 MATLAB。旧 TOGGLE 文档列的是 R2024a；以下联调不依赖工具箱。[4]、[5]、[6] | 运行 `.m`。MATLAB Runtime 不能替代此处的 `matlab -batch`。 |
+| R | 从 [CRAN](https://cran.r-project.org/) 安装 R。旧 TOGGLE 文档列的是 R 4.3.2；联调只用 R 自带的功能，不需要 RStudio。[3] | 用 `Rscript` 运行 `.R`。 |
 
-3.1.Database & Matlab processing codes
+先在系统上安装并激活 MATLAB。然后在 Antigravity IDE 里用 **File → Open Folder** 打开 TOGGLE 的本地目录（能看到 `README.md` 的那层），再选 **Terminal → New Terminal**。下面所有命令都在这个终端里执行，不是在聊天输入框、MATLAB 命令窗口或 R 控制台里执行。
 
-```python
-https://drive.google.com/drive/folders/1tt8eXFgE1P7giZ94zG37vByWgZpvUtkN?usp=drive_link
+## 2. 配置 IDE 终端 {#terminal}
+
+在项目根目录创建一次本地环境：[2]
+
+```sh
+uv venv --python 3.9 --seed .venv
 ```
 
+不需要激活环境：直接使用环境里的 Python 可避免 IDE 和普通终端指向不同解释器。如果你安装了 Python 扩展，也可用 **Python: Select Interpreter** 选择同一个文件。以下命令按系统选择一组。
 
-When installing TOGGLE (KALIN) using Anaconda, the path is typically:  
+### Windows（PowerShell）
 
-```python
-./anaconda3/envs/[Your Environment Name]/Lib/site-packages/LittleSnowFox
+```powershell
+.\.venv\Scripts\python.exe --version
+Get-Command matlab, Rscript
+matlab -wait -batch "disp(version('-release'))"
+Rscript --vanilla -e 'print(R.version.string)'
 ```
 
-Overwrite the files in 
+如果找不到 MATLAB 或 R，不必修改全局 `PATH`。给联调脚本指定可执行文件的位置；只设置缺失的那项，并将示例版本与目录换成实际值：
 
-```python
-./LittleSnowFox/
+```powershell
+$env:TOGGLE_MATLAB = 'C:\Program Files\MATLAB\R2024a\bin\matlab.exe'
+$env:TOGGLE_RSCRIPT = 'C:\Program Files\R\R-4.3.2\bin\Rscript.exe'
 ```
 
+例如，要单独验证这两个路径，可运行 `& $env:TOGGLE_MATLAB -wait -batch "disp(version('-release'))"` 和 `& $env:TOGGLE_RSCRIPT --vanilla -e 'print(R.version.string)'`。[4]
 
-3.2.R code
+### macOS / Linux（Bash 或 Zsh）
 
-```python
-#link
-https://drive.google.com/drive/folders/1tt8eXFgE1P7giZ94zG37vByWgZpvUtkN?usp=drive_link
+```sh
+./.venv/bin/python --version
+command -v matlab
+command -v Rscript
+matlab -batch "disp(version('-release'))"
+Rscript --vanilla -e 'print(R.version.string)'
 ```
 
+找不到命令时，给联调脚本指定实际可执行文件，只设置缺失的项。以下是示例，不要把三行都照抄。[5]、[6]
 
-3.2.R package
-
-```python
-#link
-https://drive.google.com/drive/folders/15NtoVXZbAn05JSMTRWEnWAn6eyNqXrng?usp=drive_link
+```sh
+# macOS 的 MATLAB 示例
+export TOGGLE_MATLAB='/Applications/MATLAB_R2024a.app/bin/matlab'
+# Linux 的 MATLAB 示例（替代上一行）
+export TOGGLE_MATLAB='/usr/local/MATLAB/R2024a/bin/matlab'
+# 如果系统没有找到 Rscript，改成你实际安装的位置
+export TOGGLE_RSCRIPT='/usr/local/bin/Rscript'
 ```
 
-We provide GEO dataset backup and R language library file backup
+`TOGGLE_MATLAB` 和 `TOGGLE_RSCRIPT` 只在当前终端会话里有效。也可把真实安装目录加入自己的系统 `PATH`，再完全退出并重新打开 IDE。每次运行前，以 **IDE 里**的终端探测结果为准；不要假定 AGY Agent 的新终端会继承你手动设置的变量。
 
+## 3. 一条命令验证三语言 {#verify}
 
-4.Cover Letter
----  
-𝑩𝒊𝒐𝒍𝒐𝒈𝒚 𝑪𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆𝒔:    
-Terminally differentiated cells undergo programmed cell death through distinct molecular pathways, including ferroptosis, apoptosis, and pyroptosis. However, identifying specific types remains challenging due to the complexity of signaling pathways, marker genes, and the limitations of current tools.   
+在仓库根目录运行对应命令。如果没有克隆仓库，可以下载 [Python 脚本]({{ '/assets/agy/check_runtimes.py' | relative_url }})、[MATLAB 函数]({{ '/assets/agy/toggle_agy_smoke.m' | relative_url }})、[R 脚本]({{ '/assets/agy/toggle_agy_smoke.R' | relative_url }})，放到同一个 `assets/agy/` 目录下。
 
-𝑨𝒍𝒈𝒐𝒓𝒊𝒕𝒉𝒎 𝑪𝒉𝒂𝒍𝒍𝒆𝒏𝒈𝒆𝒔:  
-It is necessary to use unsupervised algorithms because the function and lineage changes of cells are a continuous process. If it is possible to obtain a broadly representative set of labeled samples that cover the entire fate map, then the status of cells on the fate map is known, eliminating the need for differentiation between function and lineage. The current cell tracking markers are not only expensive but also cannot be used on mature cells that no longer divide.   
-Even when addressing the same problem repeatedly, it is difficult to combine single-cell RNA transcription maps due to the inherent systematic bias characteristics of biological experiments, which often make supervised training infeasible.   
-which presents the following issues:   
-•	Endpoint loss (e.g., missing terminal samples like dead neurons in stroke).  
-•	Time loss (difficulty in sampling at multiple intervals).  
-•	Sample imbalance (uneven representation of cell stages), and the absence of clear fate boundaries (gradual transitions in processes like ferroptosis).   
-•	Lack of Boundaries: cell soft and same type and subtype lack type boundaries, fate prediction of neurons lacks clear boundaries between cell states  
+**Windows：**
 
-𝑰𝒏𝒏𝒐𝒗𝒂𝒕𝒊𝒐𝒏 𝒐𝒇 𝑴𝒆𝒕𝒉𝒐𝒅𝒔:
-1.	Based on the ability to perform mature cell subtype/type classification and lineage tracing prediction, we extended functionality to enable classification within the same subtype/type of cells based on their specific functional states.  
-2.	While existing techniques can only conduct subtype classification and lineage tracing, we enhanced the resolution of these principles to enable programmed fate differentiation, distinguishing different stages of cell fate.  
-3.	We demonstrated the potential to detect RNA pathway alterations in the e-cigarette dataset and the ability to classify functional cell interactions in the rat myocardial infarction (MI) model dataset.  
+```powershell
+.\.venv\Scripts\python.exe assets/agy/check_runtimes.py
+```
 
-𝑻𝒆𝒓𝒎𝒊𝒏𝒐𝒍𝒐𝒈𝒚 𝑬𝒙𝒑𝒍𝒂𝒏𝒂𝒕𝒊𝒐𝒏:  
-•	Subtype Classification: A method of categorizing cell types. Specific mature cells can differentiate into different subtypes under various conditions. For instance, CD4⁺ T cells can transition into Th1 cells, Th2 cells, Treg cells, or Tfh cells. These all belong to the broader category of T cells but represent distinct subcategories. For clarity, we define that if a cell type does not generate other subtypes, it is considered to have only one subtype.  
-•	Lineage Tracing: A functional classification method for cells. It predicts the types of cells that a progenitor cell with differentiation potential will develop into. For example, hematopoietic cells may differentiate into monocytes or neutrophils.  
-•	Programmed Fate Differentiation: A classification of cell fate stages. Within the same cell subtype or type, specific programmed events are initiated for a particular purpose, such as healthy cells undergoing apoptosis or ferroptosis. This is a new topic we trying to talk for single cell.
-Discover of Biology:  
-•	We mapped the trajectory of neuronal programmed cell death and identified neuron populations primarily undergoing ferroptosis.  
-•	Key ferroptosis-driving genes, including Ctsb, Mtdh, Ndrg1, Smad7, and others, were highlighted as potential therapeutic targets. By characterizing these pathways, we provide new insights into the regulation of ferroptosis, which is essential for rescuing neurons and mitigating damage in affected brain areas.  
+**macOS / Linux：**
 
-𝑨𝒅𝒗𝒂𝒏𝒄𝒆𝒅 𝑪𝒐𝒎𝒑𝒂𝒓𝒊𝒔𝒐𝒏: 
-<img src="https://raw.githubusercontent.com/FullBlackWolf/ATPX4869/refs/heads/master/assets/images/Advanced.png" 
-     alt="Advanced.png" 
-     title="Advanced.png">
+```sh
+./.venv/bin/python assets/agy/check_runtimes.py
+```
 
+Python 写入 `1, 2, 3` → MATLAB 将它们翻倍 → R 算出平均值 → Python 读回并校验。脚本会输出三个运行时的版本或可执行文件路径，并在临时目录交换 CSV，退出后自动清理。最后一行应该是：
 
+```text
+PASS: Python -> MATLAB -> R -> Python (mean = 4)
+```
 
-  
-5.Raw data
----
-We provide a format-converted dataset on the cloud drive.  
-If you wish to access the original dataset, you can do so through the following link.  
-𝙏𝙝𝙖𝙣𝙠𝙨 𝙩𝙤 𝙩𝙝𝙚𝙨𝙚 𝙖𝙪𝙩𝙝𝙤𝙧𝙨 𝙛𝙤𝙧 𝙩𝙝𝙚𝙞𝙧 𝙨𝙥𝙞𝙧𝙞𝙩 𝙤𝙛 𝙨𝙝𝙖𝙧𝙞𝙣𝙜. 𝙏𝙝𝙚𝙮 𝙖𝙧𝙚 𝙜𝙧𝙚𝙖𝙩 𝙥𝙚𝙤𝙥𝙡𝙚.    
-  
-**Hematopoietic Development (GSE140802)**  
-https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE140802  
+每一步都实际读取上一步的结果；前一步报错时不会继续。这个例子只验证本机工具链，不下载数据，也不验证 TOGGLE 分析结果。已在 Linux 终端用 Python 3.9.25、MATLAB R2026a 和 R 4.5.2 跑通；Windows、macOS 以及旧版运行时组合未实机联调。
 
-  
-**Fibroblast Reprogramming (GSE99915)**    
-https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE99915  
+如果要让 AGY Agent 执行，可以发：**「在当前 TOGGLE 工作区的本机终端，用 `.venv` 中的 Python 运行 `assets/agy/check_runtimes.py`。只报告运行时版本和首个错误；不要安装软件、修改系统环境或关闭沙盒。」** Agent 找不到命令时，先回到集成终端手动验证，再单独检查执行权限与路径。
 
-    
-**E-Cigarette and Nicotine Exposures (GSE183614)**   
-https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE183614  
-  
-    
-**Rat Myocardial Infarction (MI) model (GSE253578)**  
-https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253578  
+## 4. 接入 TOGGLE {#toggle}
 
-**Programmed Cell Death Trajectories Prediction in Neurons (GSE232429)**   
-https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE232429  
-  
+三语言联调通过后，再挑一个[案例]({{ '/tags/' | relative_url }})，按案例安装其 R 包、MATLAB 工具箱和 Python 依赖。旧指南列出了 **Parallel Computing Toolbox** 和 **Statistics and Machine Learning Toolbox**；在 MATLAB 里用 `ver` 查看已安装工具箱。数据和旧工作流资料见[旧版指南与数据索引]({{ '/reference/installation-v1/' | relative_url }}#5raw-data)。
 
+**`LittleSnowFox` 的安装与联调是两回事。** PyPI 上的 `0.2.3.3` 要求 Python `>=3.9,<3.10`，并固定了 `pywinpty==2.0.13`（发布的二进制轮子仅有 Windows x64）。[7]、[8] 现有版本还固定了在 PyPI 标记为撤回的 `twine==5.1.0`。[9] 因此不要把 `pip install LittleSnowFox` 当成三平台可复现的安装步骤，也不要用 `--no-deps` 掩盖冲突。
+
+- Python 脚本先用 `sys.executable` 确认解释器；R 的预处理用上面验证过的 `Rscript`；MATLAB 计算用 `-batch`。
+- 真实案例以它自己的依赖、数据与预期输出为准。旧资料里的 `C:/...` 是作者机器上的路径，应改成你实际下载的位置；不需要覆盖系统 `site-packages` 才能跑三语言联调。
+
+## 排错 {#troubleshooting}
+
+| 看到的现象 | 先做什么 |
+|:--|:--|
+| `uv` 或 `Rscript` 无法识别 | 确认在本机 IDE 终端，不是远程或 WSL 工作区；安装后完全重开 IDE，必要时设置实际路径。 |
+| Python 显示系统版本，不是 `.venv` 的版本 | 直接运行上面的 `.venv` 路径；不要用裸 `pip` 或假定另一个终端已激活。 |
+| `License checkout failed` | 在相同用户和机器上先打开 MATLAB 完成登录/激活；网络许可证按机构说明连接。 |
+| `MATLAB exited with status …` | 先运行本页的 `-batch` 版本检查；Windows 保留 `-wait`。失败日志以 MATLAB 自身报错为准。 |
+| 案例包安装报 `pywinpty` 或 `twine` 错 | 这是旧包依赖问题，不是 AGY 配置问题。单独运行不依赖这些包的联调脚本。 |
+
+## Sources
+
+[1] https://antigravity.google/docs/getting-started
+
+[2] https://docs.astral.sh/uv/concepts/python-versions
+
+[3] https://cran.r-project.org/doc/manuals/r-release/R-admin.html
+
+[4] https://www.mathworks.com/help/matlab/ref/matlabwindows.html
+
+[5] https://www.mathworks.com/help/matlab/ref/matlablinux.html
+
+[6] https://www.mathworks.com/help/matlab/ref/matlabmacos.html
+
+[7] https://pypi.org/pypi/LittleSnowFox/json
+
+[8] https://pypi.org/pypi/pywinpty/2.0.13/json
+
+[9] https://pypi.org/pypi/twine/5.1.0/json
+
+</div>
+
+[1]: https://antigravity.google/docs/getting-started
+[2]: https://docs.astral.sh/uv/concepts/python-versions
+[3]: https://cran.r-project.org/doc/manuals/r-release/R-admin.html
+[4]: https://www.mathworks.com/help/matlab/ref/matlabwindows.html
+[5]: https://www.mathworks.com/help/matlab/ref/matlablinux.html
+[6]: https://www.mathworks.com/help/matlab/ref/matlabmacos.html
+[7]: https://pypi.org/pypi/LittleSnowFox/json
+[8]: https://pypi.org/pypi/pywinpty/2.0.13/json
+[9]: https://pypi.org/pypi/twine/5.1.0/json
