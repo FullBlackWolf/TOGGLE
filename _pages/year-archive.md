@@ -4,6 +4,9 @@ permalink: /posts/
 author_profile: true
 ---
 
+**Installation guide:** [Run Python, MATLAB and R in Antigravity IDE (中文)]({{ '/categories/' | relative_url }}).
+{: .notice--info}
+
 Related Publications
 ---
 

@@ -1,0 +1,5 @@
+work <- Sys.getenv("TOGGLE_AGY_WORK")
+scaled <- read.csv(file.path(work, "scaled.csv"))
+stopifnot(identical(as.numeric(scaled$value), c(2, 4, 6)))
+write.csv(data.frame(mean = mean(scaled$value)), file.path(work, "result.csv"), row.names = FALSE)
+cat(R.version.string, ": wrote result.csv\n", sep = "")
