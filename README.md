@@ -4,7 +4,7 @@ TOGGLE website
 ---
 https://furryscience.net/TOGGLE/posts/
 
-**Setup:** [在 Antigravity IDE 中运行 Python、MATLAB 和 R](https://furryscience.net/TOGGLE/categories/)
+**Setup:** [Run Python, MATLAB, and R in Antigravity IDE](https://furryscience.net/TOGGLE/categories/)
 
 **Runtime check:** From the repository root, run `python assets/agy/check_runtimes.py` with the project's Python interpreter. The [setup guide](https://furryscience.net/TOGGLE/categories/#verify) explains the Windows and macOS/Linux commands.
 
